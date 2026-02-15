@@ -1,4 +1,4 @@
-{% extends 'accounts/base.html' %}
+{% extends 'base.html' %}
 {% load custom_filters %}
 {% block title %}Assign Faculty{% endblock %}
 
@@ -36,17 +36,15 @@
                             <td>{{ subject.semester }}</td>
                             <td>
                                 {% if teacher %}
-                                    <strong>{{ teacher.get_full_name|default:teacher.username }}</strong><br>
-                                    <small class="text-muted">
-                                        {{ teacher.staff_profile.designation|default:"-" }}
-                                    </small>
+                                    <strong>{{ teacher.user.get_full_name|default:teacher.user.username }}</strong><br>
+                                    <small class="text-muted">{{ teacher.designation|default:"-" }}</small>
                                 {% else %}
                                     <span class="text-muted">Unassigned</span>
                                 {% endif %}
                             </td>
                             <td>
                                 <a href="{% url 'program_management:assign_faculty' subject.id %}" 
-                                   class="btn btn-primary btn-sm">Assign / Change</a>
+                                   class="btn btn-success btn-sm">Assign / Change</a>
                             </td>
                         </tr>
                         {% endwith %}
@@ -57,8 +55,11 @@
                     {% endfor %}
                 </tbody>
             </table>
+            <a href="{% url 'dashboard' %}" class="btn text-white mb-3" style="background-color:#2f4730;">
+    ← Back to Dashboard
+</a>
+
         </div>
     </div>
 </div>
 {% endblock %}
-

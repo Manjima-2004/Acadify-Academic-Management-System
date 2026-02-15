@@ -1,68 +1,133 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}GradeNest{% endblock %}</title>
+    <title>Acadify | {% block title %}{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        body { background-color: #f8f9fa; }
-        .sidebar {
-            height: 100vh;
-            background-color: #343a40;
-            color: white;
-            position: fixed;
-            width: 230px;
-            top: 0; left: 0;
-            padding-top: 20px;
-        }
-        .sidebar a {
-            color: white;
-            display: block;
-            padding: 10px 20px;
-            text-decoration: none;
-        }
-        .sidebar a:hover {
-            background-color: #495057;
-            color: #ffc107;
-        }
-        .content {
-            margin-left: 240px;
-            padding: 25px;
-        }
-        .navbar { margin-left: 230px; }
-    </style>
+    <link rel="stylesheet" href="{% static 'accounts/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'accounts/css/dashboard.css' %}">
+
+
+
 </head>
-
 <body>
+<div class="d-flex" id="wrapper">
+
     <!-- Sidebar -->
-    <div class="sidebar">
-        <h4 class="text-center mb-4">GradeNest</h4>
-        <a href="/accounts/dashboard/">Dashboard</a>
-        <a href="/users/">Manage Users</a>
-        <a href="/programs/">Manage Programs</a>
-        <a href="/accounts/logout/" class="text-danger">Logout</a>
-    </div>
-    <li class="{% if request.path == '/accounts/dashboard/' %}active{% endif %}">
-    <a href="{% url 'dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
-</li>
-
-    <!-- Top Navbar -->
-    <nav class="navbar navbar-dark bg-dark">
-        <div class="container-fluid justify-content-end">
-            <span class="navbar-text text-white me-3">
-                Logged in as {{ request.user.username }}
-            </span>
+    <div id="sidebar-wrapper">
+        <div class="sidebar-heading text-white text-center py-3">
+            <h4>Acadify</h4>
         </div>
-    </nav>
 
-    <!-- Main Content -->
-    <div class="content">
-        {% block content %}
-        {% endblock %}
+        <div class="list-group list-group-flush">
+            <!-- Common -->
+            <a href="{% url 'dashboard' %}" class="list-group-item list-group-item-action bg-dark text-white">Dashboard</a>
+
+            <!-- Admin Only -->
+            {% if user.userprofile.role == "Admin" and not user.userprofile.is_hod %}
+                <a href="{% url 'user_management:user_list' %}" class="list-group-item list-group-item-action bg-dark text-white">Manage Users</a>
+                <a href="{% url 'program_management:program_list' %}" class="list-group-item list-group-item-action bg-dark text-white">Manage Programs</a>
+                <a href="{% url 'program_management:subject_list' %}" class="list-group-item list-group-item-action bg-dark text-white">Manage Subjects</a>
+            {% endif %}
+
+            <!-- HOD Only -->
+            {% if user.userprofile.is_hod %}
+
+                <a href="{% url 'program_management:assign_faculty_dashboard' %}" 
+                class="list-group-item list-group-item-action bg-dark text-white">
+                Assign Faculty
+                </a>
+
+                <a href="{% url 'program_management:subject_list' %}" 
+                class="list-group-item list-group-item-action bg-dark text-white">
+                Manage Subjects
+                </a>
+
+                <a href="{% url 'leave_management:hod_leave_requests' %}" 
+                class="list-group-item list-group-item-action bg-dark text-white">
+                Student Leave Requests
+                </a>
+                <a href="{% url 'reports:hod_reports' %}"
+                class="list-group-item list-group-item-action bg-dark text-white">
+                Student Reports 
+                </a>
+
+            {% endif %}
+
+
+            <!-- Teacher Only -->
+            {% if user.userprofile.role == "Teacher" and not user.userprofile.is_hod %}
+                <a href="{% url 'teacher_assigned_subjects' %}" class="list-group-item list-group-item-action bg-dark text-white">My Subjects</a>
+               <a href="{% url 'attendance_management:select_subject_date' %}" class="list-group-item list-group-item-action bg-dark text-white">Mark Attendance</a>
+                <a href="{% url 'attendance_management:view_attendance' %}" class="list-group-item list-group-item-action bg-dark text-white">View Attendance</a>
+            {% endif %}
+
+            <!-- Office Staff Only -->
+            {% if user.userprofile.role == "OfficeStaff" %}
+            <a href="{% url 'program_management:program_list' %}" class="list-group-item list-group-item-action bg-dark text-white">Programs</a>
+
+            <a href="{% url 'program_management:promote_students' %}" class="list-group-item list-group-item-action bg-dark text-white">
+                Promote Students
+            </a>
+
+            <a href="{% url 'student_overview' %}" class="list-group-item list-group-item-action bg-dark text-white">
+                Student Overview
+            </a>
+        {% endif %}
+
+
+
+            <!-- Student Only -->
+            {% if user.userprofile.role == "Student" %}
+                <a href="{% url 'leave_management:apply_leave' %}" class="list-group-item list-group-item-action bg-dark text-white">
+                    Apply Leave
+                </a>
+
+                <a href="{% url 'leave_management:my_leaves' %}" class="list-group-item list-group-item-action bg-dark text-white">
+                    My Leave Requests
+                </a>
+
+                <a href="{% url 'leave_management:student_view_attendance' %}" class="list-group-item list-group-item-action bg-dark text-white">
+                    View Attendance
+                </a>
+
+                <a href="{% url 'leave_management:attendance_report' %}" class="list-group-item list-group-item-action bg-dark text-white">
+                    Attendance Report
+                </a>
+            {% endif %}
+
+
+
+            <!-- Logout -->
+            <a href="{% url 'logout' %}" class="list-group-item list-group-item-action bg-dark text-danger">Logout</a>
+        </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Page Content -->
+    <div id="page-content-wrapper" class="w-100">
+        <nav class="navbar navbar-expand-lg border-bottom">
+            <div class="container-fluid">
+                <span class="navbar-brand mb-0 h5">Welcome, {{ user.username }}</span>
+            </div>
+        </nav>
+
+        <div class="container-fluid mt-4">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
 </body>
 </html>
 

@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Attendance Report{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-info text-white">
+            Attendance Report for {{ subject.name }} ({{ subject.semester }} Semester) — {{ date }}
+        </div>
+        <div class="card-body">
+            {% if attendance_records %}
+            <table class="table table-bordered table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Subject</th>
+                        <th>Semester</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in attendance_records %}
+                    <tr>
+                        <td>{{ record.student.get_full_name|default:record.student.username }}</td>
+                        <td>{{ record.subject.name }}</td>
+                        <td>{{ record.subject.semester }}</td>
+                        <td>
+                            {% if record.status == 'Present' %}
+                                <span class="badge bg-success">Present</span>
+                            {% else %}
+                                <span class="badge bg-danger">Absent</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="text-muted">No attendance marked for this date yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

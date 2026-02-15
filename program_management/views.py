@@ -74,19 +74,27 @@ def subject_list(request, program_id):
 
 
 @login_required
-def subject_add(request, program_id):
-    program = get_object_or_404(Program, id=program_id)
+def subject_add(request, program_id=None):
+    if program_id:
+        program = get_object_or_404(Program, id=program_id)
+    else:
+        program = None
+
     if request.method == 'POST':
         form = SubjectForm(request.POST)
         if form.is_valid():
-            subject = form.save(commit=False)
-            subject.program = program
-            subject.save()
+            subject = form.save()
             messages.success(request, "Subject added successfully.")
-            return redirect('program_management:subject_list', program_id=program.id)
+            if program:
+                return redirect('program_management:subject_list', program.id)
+            return redirect('program_management:subject_list')
     else:
         form = SubjectForm()
-    return render(request, 'program_management/subject_form.html', {'form': form, 'program': program})
+
+    return render(request, 'program_management/subject_form.html', {
+        'form': form,
+        'program': program
+    })
 
 
 @login_required
@@ -113,22 +121,11 @@ def subject_delete(request, pk):
 
 
 # ---------- Faculty Assignment ----------
-class AssignFacultyForm(forms.ModelForm):
-    teacher = forms.ModelChoiceField(
-        queryset = User.objects.filter(userprofile__role='Teacher'),
-        required=True,
-        label="Assign to Teacher"
-    )
-
-    class Meta:
-        model = Subject
-        fields = ['teacher']
-
-
 @login_required
 def assign_faculty(request, subject_id):
     from accounts.models import UserProfile
-    from program_management.models import Subject, FacultyAssignment
+    from program_management.models import Subject, FacultyAssignment, Department
+
     subject = get_object_or_404(Subject, pk=subject_id)
     user_profile = getattr(request.user, "userprofile", None)
 
@@ -137,35 +134,31 @@ def assign_faculty(request, subject_id):
         messages.error(request, "Access denied. Only HODs can assign faculty.")
         return redirect('program_management:assign_faculty_dashboard')
 
-    # --- Normalize program reference ---
-    hod_program = user_profile.program
-    if isinstance(hod_program, str):  # If stored as name instead of FK
-        from program_management.models import Program
-        try:
-            hod_program = Program.objects.get(name=hod_program)
-        except Program.DoesNotExist:
-            messages.error(request, "Your HOD profile is not linked to a valid program.")
-            return redirect('program_management:assign_faculty_dashboard')
+    # --- Ensure HOD belongs to the same department ---
+    hod_department = Department.objects.filter(hod=user_profile).first()
+    if not hod_department:
+        messages.error(request, "You are not assigned as HOD to any department.")
+        return redirect('program_management:assign_faculty_dashboard')
 
-    # --- Ensure HOD belongs to the same program ---
-    if hod_program != subject.program:
+    if subject.program.department != hod_department:
         messages.error(request, "You can only assign faculty for your own department’s subjects.")
         return redirect('program_management:assign_faculty_dashboard')
 
-    # --- List eligible teachers ---
-    teachers = UserProfile.objects.filter(role='Teacher', program=hod_program)
+    # ✅ Filter teachers by program__department
+    teachers = UserProfile.objects.filter(role='Teacher', program__department=hod_department)
 
     # --- Handle form submission ---
     if request.method == 'POST':
         teacher_id = request.POST.get('teacher_id')
         teacher = get_object_or_404(UserProfile, id=teacher_id)
 
+        # ✅ FIXED: assign UserProfile directly
         FacultyAssignment.objects.update_or_create(
             subject=subject,
-            defaults={'teacher': teacher.user}
+            defaults={'teacher': teacher}
         )
 
-        messages.success(request, f"{teacher.user.first_name or teacher.user.username} assigned to {subject.name}.")
+        messages.success(request, f"{teacher.user.get_full_name() or teacher.user.username} assigned to {subject.name}.")
         return redirect('program_management:assign_faculty_dashboard')
 
     # --- Render page ---
@@ -173,8 +166,6 @@ def assign_faculty(request, subject_id):
         'subject': subject,
         'teachers': teachers,
     })
-
-
 
 
 # ---------- Program Students ----------
@@ -187,22 +178,26 @@ def program_students(request, program_id):
     })
 
 def all_subjects(request):
-    subjects = Subject.objects.select_related('program').all()
+    subjects = Subject.objects.select_related('program').all().order_by('program__name', 'semester', 'code')
     return render(request, 'program_management/all_subjects.html', {'subjects': subjects})
+
 
 @login_required
 def assign_faculty_dashboard(request):
     """Faculty assignment dashboard for HODs"""
     subjects = Subject.objects.all().order_by('program', 'semester')
-    assignments = FacultyAssignment.objects.select_related('subject', 'teacher', 'teacher__staff_profile')
 
-    # Create mapping {subject_id: teacher_user}
+    # ✅ Fixed: removed invalid 'teacher__staff_profile'
+    assignments = FacultyAssignment.objects.select_related('subject', 'teacher')
+
+    # Create mapping {subject_id: teacher_userprofile}
     assignment_map = {a.subject.id: a.teacher for a in assignments}
 
     return render(request, 'program_management/assign_faculty_dashboard.html', {
         'subjects': subjects,
         'assignment_map': assignment_map,
     })
+
 
 @login_required
 def promote_students(request):
@@ -228,4 +223,15 @@ def promote_students(request):
     return render(request, "program_management/promote_students.html", {
         "students": students,
     })
+
+@login_required
+def program_subjects_readonly(request, program_id):
+    program = get_object_or_404(Program, id=program_id)
+    subjects = Subject.objects.filter(program=program).order_by("semester", "code")
+
+    return render(request, "program_management/subject_list_readonly.html", {
+        "program": program,
+        "subjects": subjects,
+    })
+
 

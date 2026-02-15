@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Attendance Report{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="card shadow p-4" style="border-radius:14px;">
+    <h4 class="mb-3" style="color:#2f4730;">Attendance Report</h4>
+
+    {% if report %}
+      <div class="table-responsive">
+        <table class="table table-bordered">
+          <thead class="table-secondary">
+            <tr>
+              <th>Subject</th>
+              <th>Present</th>
+              <th>Total</th>
+              <th>Percentage</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in report %}
+              <tr>
+                <td>{{ r.subject_name }}</td>
+                <td>{{ r.present }}</td>
+                <td>{{ r.total }}</td>
+                <td>{{ r.percentage }}%</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="text-muted mb-0">No attendance data to show.</p>
+    {% endif %}
+    <div class="mt-3 text-end">
+        <a href="{% url 'dashboard' %}" class="btn text-white mb-3" style="background-color:#2f4730;">
+         ⬅ Back to Dashboard
+          </a>
+      </div>
+  </div>
+</div>
+{% endblock %}

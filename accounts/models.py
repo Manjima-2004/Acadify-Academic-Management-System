@@ -38,16 +38,17 @@ class UserProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='Student')
     program = models.ForeignKey('program_management.Program', on_delete=models.SET_NULL, null=True, blank=True)
+    department = models.ForeignKey('program_management.Department', on_delete=models.SET_NULL, null=True, blank=True)
     phone_number = models.CharField(max_length=15, null=True, blank=True)
     photo = models.ImageField(upload_to='photos/', null=True, blank=True)
     identification_document = models.FileField(upload_to='documents/', null=True, blank=True)
     is_hod = models.BooleanField(default=False)
-    current_semester = models.PositiveIntegerField(default=1) 
+    current_semester = models.PositiveIntegerField(default=1)
+    roll_number = models.CharField(max_length=20, null=True, blank=True)
+
 
     def __str__(self):
         return f"{self.user.username} ({self.role})"
-
-
 
 
 
@@ -56,8 +57,10 @@ class FacultyAssignment(models.Model):
     teacher = models.ForeignKey(
         UserProfile,
         on_delete=models.CASCADE,
-        limit_choices_to={'role': 'Teacher'}
+        limit_choices_to={'role': 'Teacher'},
+        related_name='faculty_assignments_account'   # 👈 different name
     )
+
     subject = models.ForeignKey(Subject, on_delete=models.CASCADE)
     assigned_date = models.DateField(auto_now_add=True)
 

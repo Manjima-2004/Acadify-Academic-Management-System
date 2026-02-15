@@ -2,6 +2,7 @@
 # Create your models here.
 from django.db import models
 from django.contrib.auth.models import User
+from accounts.models import UserProfile
 
 class Department(models.Model):
     name = models.CharField(max_length=100, unique=True)
@@ -75,19 +76,24 @@ class Subject(models.Model):
 
 
 class FacultyAssignment(models.Model):
-    subject = models.ForeignKey('program_management.Subject', on_delete=models.CASCADE)
     teacher = models.ForeignKey(
-    	User,
-    	on_delete=models.CASCADE,
-    	limit_choices_to={'userprofile__role': 'Teacher'}
+        UserProfile,
+        on_delete=models.CASCADE,
+        limit_choices_to={'role': 'Teacher'},
+        related_name='faculty_assignments_program'   # 👈 added
     )
-    assigned_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL,
-                                    related_name='assignments_made')
+
+    subject = models.ForeignKey('program_management.Subject', on_delete=models.CASCADE)
+    assigned_by = models.ForeignKey(
+        UserProfile,
+        null=True, blank=True,
+        on_delete=models.SET_NULL,
+        related_name='assignments_made'
+    )
     assigned_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-      #  unique_together = ('subject',)  # if you want only one teacher per subject. Remove if multiple allowed
         ordering = ['-assigned_at']
 
     def __str__(self):
-        return f"{self.subject.name} → {self.teacher.username}"
+        return f"{self.subject.name} → {self.teacher.user.username}"

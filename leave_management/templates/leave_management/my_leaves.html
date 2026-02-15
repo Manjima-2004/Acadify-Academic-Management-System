@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}My Leave Requests{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="card shadow p-4" style="border-radius:14px;">
+    <h4 class="mb-3" style="color:#2f4730;">My Leave Requests</h4>
+
+    {% if leaves %}
+      <div class="table-responsive">
+        <table class="table table-bordered">
+          <thead class="table-secondary">
+            <tr>
+              <th>Applied</th>
+              <th>From</th>
+              <th>To</th>
+              <th>Reason</th>
+              <th>Status</th>
+              <th>Admin note</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for l in leaves %}
+              <tr>
+                <td>{{ l.applied_at|date:"d M Y H:i" }}</td>
+                <td>{{ l.start_date }}</td>
+                <td>{{ l.end_date }}</td>
+                <td>{{ l.reason|default:"—"|truncatechars:100 }}</td>
+                <td>
+                  {% if l.status == 'Approved' %}
+                    <span class="badge bg-success">Approved</span>
+                  {% elif l.status == 'Rejected' %}
+                    <span class="badge bg-danger">Rejected</span>
+                  {% else %}
+                    <span class="badge bg-warning text-dark">Pending</span>
+                  {% endif %}
+                </td>
+                 <td>{{ l.admin_comment|default:"—" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="text-muted mb-0">You haven't submitted any leave requests yet.</p>
+    {% endif %}
+    <div class="mt-3 text-end">
+        <a href="{% url 'dashboard' %}" class="btn text-white mb-3" style="background-color:#2f4730;">
+         ⬅ Back to Dashboard
+          </a>
+      </div>
+  </div>
+</div>
+{% endblock %}

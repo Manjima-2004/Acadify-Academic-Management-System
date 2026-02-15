@@ -1,0 +1,256 @@
+/* ==========================
+   DASHBOARD PAGE STYLING
+   ========================== */
+
+/* Page Container */
+.dashboard-container {
+    padding: 20px;
+    background-color: #F5F7F2; /* soft neutral */
+    color: #0F2A1D;
+}
+
+/* Dashboard Title */
+.dashboard-title {
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: #375534;
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+/* ==========================
+   DASHBOARD CARDS
+   ========================== */
+
+.dashboard-card {
+    border-radius: 12px;
+    border: 1px solid #AEC3B0;
+    background: #ffffff;
+    box-shadow: 0 3px 8px rgba(55, 85, 52, 0.08);
+    padding: 20px;
+    transition: all 0.2s ease-in-out;
+    text-align: center;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 14px rgba(55, 85, 52, 0.15);
+}
+
+.dashboard-card h5 {
+    font-weight: 600;
+    color: #375534;
+    margin-bottom: 10px;
+}
+
+.dashboard-card p {
+    color: #6B9071;
+    margin-bottom: 15px;
+}
+
+/* ==========================
+   BUTTONS
+   ========================== */
+
+.dashboard-card .btn {
+    border-radius: 6px;
+    font-weight: 500;
+    padding: 8px 16px;
+}
+
+/* Primary Button */
+.btn-outline-primary {
+    color: #375534;
+    border-color: #375534;
+}
+
+.btn-outline-primary:hover {
+    background-color: #375534;
+    color: #fff;
+}
+
+/* Success Button */
+.btn-outline-success {
+    color: #6B9071;
+    border-color: #6B9071;
+}
+
+.btn-outline-success:hover {
+    background-color: #6B9071;
+    color: #fff;
+}
+
+/* Info Button */
+.btn-outline-info {
+    color: #AEC3B0;
+    border-color: #AEC3B0;
+}
+
+.btn-outline-info:hover {
+    background-color: #AEC3B0;
+    color: #0F2A1D;
+}
+
+/* ==========================
+   RESOURCE MANAGEMENT SECTION
+   ========================== */
+
+.resource-section {
+    background-color: #375534;
+    color: white;
+    border-radius: 8px;
+    padding: 12px;
+    font-weight: 600;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.resource-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+/* ==========================
+   ROW LAYOUTS
+   ========================== */
+
+.dashboard-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+}
+
+.dashboard-col {
+    flex: 1 1 300px;
+    max-width: 400px;
+}
+
+/* ==========================
+   RESPONSIVE DESIGN
+   ========================== */
+
+@media (max-width: 768px) {
+    .dashboard-card {
+        padding: 15px;
+    }
+
+    .dashboard-row {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .resource-buttons {
+        flex-direction: column;
+        align-items: center;
+    }
+}
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.core.mail import send_mail
+from program_management.models import Subject
+from user_management.models import Student
+from accounts.models import UserProfile
+from .models import Attendance
+from .forms import AttendanceForm
+from datetime import datetime
+
+
+@login_required
+def select_subject_date(request):
+    """Allow teachers to choose a subject and date to mark attendance"""
+    user_profile = getattr(request.user, "userprofile", None)
+
+    # Only teachers can access this
+    if not user_profile or user_profile.role != "Teacher":
+        messages.error(request, "Access denied. Only teachers can mark attendance.")
+        return redirect("dashboard")
+
+    # Filter only the subjects assigned to this teacher
+    assigned_subjects = Subject.objects.filter(facultyassignment__teacher=user_profile)
+
+    if request.method == "POST":
+        form = AttendanceForm(request.POST)
+        if form.is_valid():
+            subject = form.cleaned_data["subject"]
+            selected_date = form.cleaned_data["date"]
+            return redirect("attendance_management:mark_attendance", subject_id=subject.id, date=selected_date)
+    else:
+        # Prepopulate dropdown only with assigned subjects
+        form = AttendanceForm()
+        form.fields["subject"].queryset = assigned_subjects
+
+    return render(request, "attendance/select_subject_date.html", {"form": form})
+
+
+@login_required
+def mark_attendance(request, subject_id, date):
+    """Display student list and allow teacher to mark attendance"""
+    date = datetime.strptime(date, "%Y-%m-%d").date()
+    subject = get_object_or_404(Subject, id=subject_id)
+
+    # Fetch students in the same program & semester
+    students = Student.objects.filter(program=subject.program, semester=subject.semester).select_related("user", "program")
+
+    if request.method == "POST":
+        for student in students:
+            status = request.POST.get(f"status_{student.id}")
+            if status:
+                Attendance.objects.update_or_create(
+                    student=student.user,
+                    subject=subject,
+                    date=date,
+                    defaults={"status": status, "marked_by": request.user},
+                )
+
+                # Optional email alert for absent students
+                if status == "Absent" and student.guardian_email:
+                    send_mail(
+                        subject="Attendance Alert",
+                        message=f"{student.user.get_full_name() or student.user.username} was absent on {date} for {subject.name}.",
+                        from_email="no-reply@acadify.com",
+                        recipient_list=[student.guardian_email],
+                        fail_silently=True,
+                    )
+
+        messages.success(request, f"Attendance for {subject.name} on {date} saved successfully!")
+        return redirect("attendance_management:mark_attendance", subject_id=subject.id, date=date)
+
+    # Fetch existing attendance data
+    attendance_qs = Attendance.objects.filter(subject=subject, date=date).select_related("student")
+    student_map = {s.user_id: s for s in students}
+    attendance_summary = []
+
+    for rec in attendance_qs:
+        stu = student_map.get(rec.student_id)
+        if stu:
+            attendance_summary.append({
+                "roll_number": stu.roll_number or "—",
+                "name": stu.user.get_full_name() or stu.user.username,
+                "program": stu.program.name if stu.program else "—",
+                "semester": stu.semester,
+                "status": rec.status,
+            })
+
+    return render(request, "attendance/mark_attendance.html", {
+        "students": students,
+        "subject": subject,
+        "date": date,
+        "attendance_summary": attendance_summary,
+    })
+
+
+@login_required
+def attendance_report(request, subject_id, date):
+    """Show summary report for a given subject and date"""
+    subject = get_object_or_404(Subject, id=subject_id)
+    attendance_records = Attendance.objects.filter(subject=subject, date=date).select_related("student", "subject")
+
+    return render(request, "attendance/attendance_report.html", {
+        "subject": subject,
+        "date": date,
+        "attendance_records": attendance_records,
+    })

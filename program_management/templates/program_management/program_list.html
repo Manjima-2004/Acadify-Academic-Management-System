@@ -5,12 +5,6 @@
 <div class="container mt-4">
     <h2 class="mb-3 text-center">Programs</h2>
 
-    <div class="d-flex justify-content-end mb-3">
-        <a href="{% url 'program_management:program_add' %}" class="btn btn-primary">
-            <i class="bi bi-plus-circle"></i> Add Program
-        </a>
-    </div>
-
     <table class="table table-bordered table-striped shadow-sm">
         <thead class="table-dark text-center">
             <tr>
@@ -38,8 +32,10 @@
                     </a>
                     
                     <!-- Existing Buttons -->
-                    <a href="{% url 'program_management:subject_list' program.id %}" 
-   		       class="btn btn-sm btn-info">Subjects</a>
+                    <a href="{% url 'program_management:program_subjects_readonly' program.id %}" class="btn btn-info">
+                        Subjects
+                    </a>
+
                     <a href="{% url 'program_management:program_edit' program.id %}" 
                        class="btn btn-sm btn-warning">Edit</a>
                     <a href="{% url 'program_management:program_delete' program.id %}" 
@@ -53,6 +49,16 @@
         {% endfor %}
         </tbody>
     </table>
+    <div class="d-flex justify-content-end mb-3">
+        <a href="{% url 'program_management:program_add' %}" class="btn btn-primary" style="background-color:#2f4730;">
+            <i class="bi bi-plus-circle"></i> Add Program
+        </a>
+    </div>
+     <div class="mt-3 text-end">
+        <a href="{% url 'dashboard' %}" class="btn text-white mb-3" style="background-color:#2f4730;">
+         ⬅ Back to Dashboard
+          </a>
+      </div>
 </div>
 {% endblock %}
 

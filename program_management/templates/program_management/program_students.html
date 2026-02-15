@@ -20,7 +20,10 @@
                 <td>{{ forloop.counter }}</td>
                 <td>{{ student.user.first_name }} {{ student.user.last_name }}</td>
                 <td>{{ student.semester }}</td>
-                <td>{{ student.email }}</td>
+
+                <!-- ✅ FIXED EMAIL -->
+                <td>{{ student.user.email }}</td>
+
                 <td>{{ student.phone }}</td>
             </tr>
         {% empty %}
@@ -32,4 +35,3 @@
     </table>
 </div>
 {% endblock %}
-

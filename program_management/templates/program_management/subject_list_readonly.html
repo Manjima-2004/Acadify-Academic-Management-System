@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Subjects{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-3 text-center">Subjects in {{ program.name }}</h2>
+
+    <table class="table table-bordered table-striped shadow-sm">
+        <thead class="table-dark text-center">
+            <tr>
+                <th>#</th>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Semester</th>
+                <th>Course Type</th>
+                <th>Credits</th>
+                <th>Internal</th>
+                <th>External</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for subject in subjects %}
+            <tr class="align-middle">
+                <td class="text-center">{{ forloop.counter }}</td>
+                <td>{{ subject.code }}</td>
+                <td>{{ subject.name }}</td>
+                <td class="text-center">{{ subject.semester }}</td>
+                <td class="text-center">{{ subject.get_course_type_display }}</td>
+                <td class="text-center">{{ subject.credits }}</td>
+                <td class="text-center">{{ subject.internal_marks }}</td>
+                <td class="text-center">{{ subject.external_marks }}</td>
+                <td class="text-center">{{ subject.total_marks }}</td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="9" class="text-center text-muted">No subjects found.</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="text-end mt-3">
+        <a href="{% url 'program_management:program_list' %}" class="btn btn-secondary">
+            ← Back to Programs
+        </a>
+    </div>
+</div>
+{% endblock %}
+

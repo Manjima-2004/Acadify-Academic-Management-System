@@ -25,6 +25,10 @@ urlpatterns = [
     path('subjects/<int:subject_id>/assign/', assign_faculty, name='assign_faculty'),
     path("promote/", views.promote_students, name="promote_students"),
     path('<int:program_id>/students/', program_students, name='program_students'),
+    path('<int:program_id>/subjects/read/', views.program_subjects_readonly, name='program_subjects_readonly'),
+    path('subjects/add/', subject_add, name='subject_add_global'),
+
+
 ]
 
 

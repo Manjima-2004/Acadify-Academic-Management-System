@@ -1,65 +1,77 @@
-{% extends 'accounts/base.html' %}
+{% extends 'base.html' %}
 {% block title %}HOD Dashboard{% endblock %}
 
 {% block content %}
 <div class="container mt-4">
-  <h2 class="mb-4 text-center">Head of Department Dashboard</h2>
-
-  <!-- Top Section -->
-  <div class="row mb-4">
-    <div class="col-md-6">
-      <div class="card shadow-sm border-0 text-center p-3">
-        <h5 class="text-primary">Department Overview</h5>
-        <p><strong>Department:</strong> {{ department }}</p>
-        <p><strong>Total Teachers:</strong> {{ teachers.count }}</p>
-      </div>
+  <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-header d-flex justify-content-between align-items-center" style="background-color:#2f4730;">
+      <h4 class="mb-0 text-white">🏫 Head of Department Dashboard</h4>
+      <span class="fw-bold">{{ user.first_name }} {{ user.last_name }}</span>
     </div>
 
-    <div class="col-md-6">
-      <div class="card shadow-sm border-0 text-center p-3">
-        <h5 class="text-primary">Assign Faculty</h5>
-        <p>Assign teachers to subjects in your department’s program.</p>
-        <a href="{% url 'program_management:assign_faculty_dashboard' %}" class="btn btn-primary">Go to Assignment Page</a>
-      </div>
-    </div>
-  </div>
+    <div class="card-body text-center">
+      <p class="mb-4">
+        Welcome, <strong>{{ user.first_name|default:user.username }}</strong>!
+        You are logged in as a <span class="text-primary fw-semibold">HOD</span>.
+      </p>
 
-  <!-- Resource Management Section -->
-  <div class="row mb-4">
-    <div class="col-md-12">
-      <div class="card shadow-sm border-0 text-center p-3">
-        <h5 class="text-success">Resource Management</h5>
-        <p class="text-muted">Manage academic resources for your department.</p>
-        <div class="d-flex justify-content-center gap-3 flex-wrap mt-2">
-          <a href="{% url 'resource_management:upload_question_paper' %}" class="btn btn-outline-success">
-            <i class="bi bi-upload"></i> Upload Question Papers
-          </a>
-          <a href="{% url 'resource_management:notifications' %}" class="btn btn-outline-info">
-            <i class="bi bi-bell"></i> View Notifications
-          </a>
+      <div class="row text-center mt-3">
+
+        <!-- Assign Faculty -->
+        <div class="col-md-4 mb-3">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+              <h5>👩‍🏫 Assign Faculty</h5>
+              <p>Assign teachers to subjects in your department.</p>
+              <a href="{% url 'program_management:assign_faculty_dashboard' %}" class="btn text-white" style="background-color:#2f4730;">
+                Go to Assignment
+              </a>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
-  </div>
 
-  <!-- Bottom Section -->
-  <div class="row">
-    <div class="col-md-6">
-      <div class="card shadow-sm border-0 text-center p-3">
-        <h5 class="text-primary">View Subjects</h5>
-        <p>See subject lists and assigned faculty.</p>
-        <a href="{% url 'program_management:subject_list' %}" class="btn btn-secondary">View Subjects</a>
-      </div>
-    </div>
+        <!-- View Subjects -->
+        <div class="col-md-4 mb-3">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+              <h5>📘 Manage Subjects</h5>
+              <p>See subjects and who is assigned.</p>
+              <a href="{% url 'program_management:subject_list' %}" class="btn text-white" style="background-color:#2f4730;">
+                Manage Subjects
+              </a>
+            </div>
+          </div>
+        </div>
 
-    <div class="col-md-6">
-      <div class="card shadow-sm border-0 text-center p-3">
-        <h5 class="text-primary">Reports</h5>
-        <p>Generate reports and faculty allocation details.</p>
-        <a href="#" class="btn btn-outline-primary disabled">Not done</a>
-      </div>
-    </div>
-  </div>
-</div>
+        <!-- Student Leave Requests -->
+        <div class="col-md-4 mb-3">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+              <h5>📝 Student Leave Requests</h5>
+              <p>Review and take action on student leaves.</p>
+              <a href="{% url 'leave_management:hod_leave_requests' %}" class="btn text-white" style="background-color:#2f4730;">
+                Review Requests
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Report Generation -->
+        <div class="col-md-4 mb-3">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+              <h5>📑 Report Generation</h5>
+              <p>Attendance & Leave reports with charts and downloads.</p>
+              <a href="{% url 'reports:hod_reports' %}" class="btn text-white" style="background-color:#2f4730;">
+                Open Reports
+              </a>
+            </div>
+          </div>
+        </div>
+
+
+      </div> <!-- row -->
+    </div> <!-- card-body -->
+  </div> <!-- card -->
+</div> <!-- container -->
 {% endblock %}
-

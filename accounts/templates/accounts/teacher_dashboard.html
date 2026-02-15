@@ -1,66 +1,66 @@
-{% extends 'accounts/base.html' %}
-{% block title %}Dashboard{% endblock %}
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Teacher Dashboard{% endblock %}
 
 {% block content %}
 <div class="container mt-4">
-    <h3 class="mb-3">Welcome, {{ user.get_full_name|default:user.username }}</h3>
-
-    <!-- Teacher’s assigned subjects -->
-    <div class="card mb-4">
-        <div class="card-header bg-primary text-white">
-            My Assigned Subjects
+    <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-header d-flex justify-content-between align-items-center" style="background-color:#2f4730;">
+            <h4 class="mb-0 text-white">👩‍🏫 Teacher Dashboard</h4>
+            <span class="fw-bold text-white">{{ user.first_name }} {{ user.last_name }}</span>
         </div>
-        <div class="card-body">
-            {% if assigned_subjects %}
-                <ul class="list-group">
-                    {% for subject in assigned_subjects %}
-                        <li class="list-group-item">
-                            {{ subject.subject.code }} - {{ subject.subject.name }}
-                        </li>
-                    {% endfor %}
-                </ul>
-            {% else %}
-                <p class="text-muted">No subjects assigned yet.</p>
-            {% endif %}
+
+        <div class="card-body text-center">
+            <p class="mb-4">
+                Welcome, <strong>{{ user.first_name|default:user.username }}</strong>! 
+                You are logged in as a <span class="text-primary fw-semibold">Teacher</span>.
+            </p>
+
+            <div class="row text-center mt-3">
+
+                <!-- Mark Attendance -->
+                <div class="col-md-4 mb-3">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <h5>🗓️ Mark Attendance</h5>
+                            <p>Record student attendance for your subjects.</p>
+                            <a href="{% url 'attendance_management:select_subject_date' %}" class="btn text-white" style="background-color:#2f4730;">
+                                Mark Attendance
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View Attendance -->
+                <div class="col-md-4 mb-3">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <h5>📋 View Attendance</h5>
+                            <p>View all recorded attendance entries.</p>
+                            <a href="{% url 'attendance_management:view_attendance' %}" class="btn text-white" style="background-color:#2f4730;">
+                                View Attendance
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Assigned Subjects -->
+                <div class="col-md-4 mb-3">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <h5>📘 Assigned Subjects</h5>
+                            <p>Check your list of assigned subjects.</p>
+                            <a href="{% url 'teacher_assigned_subjects' %}" class="btn text-white" style="background-color:#2f4730;">
+                                View Subjects
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
         </div>
     </div>
-
-    <!-- Resource Management Section -->
-    <div class="card mb-4">
-        <div class="card-header bg-success text-white">
-            Resource Management
-        </div>
-        <div class="card-body">
-            <a href="{% url 'resource_management:upload_question_paper' %}" class="btn btn-outline-success mb-2">Upload Question Papers</a>
-            <a href="{% url 'resource_management:upload_timetable' %}" class="btn btn-outline-primary mb-2">Upload Timetable</a>
-            <a href="{% url 'resource_management:notifications' %}" class="btn btn-outline-info mb-2">View Notifications</a>
-        </div>
-    </div>
-
-    <!-- HOD-exclusive section -->
-    {% if hod_mode %}
-    <div class="card border-warning">
-        <div class="card-header bg-warning text-dark">
-            HOD Tools
-        </div>
-        <div class="card-body">
-            <p>You are the <strong>Head of Department</strong>.</p>
-            <a href="{% url 'assign_faculty' %}" class="btn btn-outline-warning">
-                Assign Faculty to Subjects
-            </a>
-
-            {% if subjects_in_dept %}
-                <hr>
-                <h5>Subjects in Your Department</h5>
-                <ul class="list-group">
-                    {% for s in subjects_in_dept %}
-                        <li class="list-group-item">{{ s.name }} (Sem {{ s.semester }})</li>
-                    {% endfor %}
-                </ul>
-            {% endif %}
-        </div>
-    </div>
-    {% endif %}
 </div>
 {% endblock %}
-

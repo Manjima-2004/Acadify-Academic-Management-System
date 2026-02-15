@@ -1,6 +1,6 @@
-*.pyc
-media/
 __pycache__/
 *.pyc
-media/
-__pycache__/
+db.sqlite3
+venv/
+.vscode/
+.env

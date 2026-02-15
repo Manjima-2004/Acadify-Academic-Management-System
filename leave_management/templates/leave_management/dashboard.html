@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Student — Leave Management{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h4 class="mb-3" style="color:#2f4730;">Leave Management</h4>
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-3">
+      <a href="{% url 'leave_management:apply_leave' %}" class="text-decoration-none">
+        <div class="card h-100 shadow-sm" style="border-radius:14px;">
+          <div class="card-body text-center" style="background:#2f4730; color:white; border-radius:14px;">
+            <h5 class="mb-1">✉️ Apply Leave</h5>
+            <small>Submit a new request</small>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-md-3">
+      <a href="{% url 'leave_management:my_leaves' %}" class="text-decoration-none">
+        <div class="card h-100 shadow-sm" style="border-radius:14px;">
+          <div class="card-body text-center" style="background:#f6faf7;">
+            <h6 class="mb-1">📋 My Leave Requests</h6>
+            <small>Pending: {{ pending }} • Approved: {{ approved }} • Rejected: {{ rejected }}</small>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-md-3">
+      <a href="{% url 'leave_management:student_view_attendance' %}" class="text-decoration-none">
+        <div class="card h-100 shadow-sm" style="border-radius:14px;">
+          <div class="card-body text-center" style="background:#f6faf7;">
+            <h6 class="mb-1">👁️ View Attendance</h6>
+            <small>Your daily entries</small>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-md-3">
+      <a href="{% url 'leave_management:attendance_report' %}" class="text-decoration-none">
+        <div class="card h-100 shadow-sm" style="border-radius:14px;">
+          <div class="card-body text-center" style="background:#f6faf7;">
+            <h6 class="mb-1">📊 Attendance Report</h6>
+            <small>Subject-wise %</small>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

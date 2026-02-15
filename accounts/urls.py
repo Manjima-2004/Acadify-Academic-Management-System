@@ -1,6 +1,7 @@
 from django.urls import path
 from . import views
 
+
 urlpatterns = [
     path('', views.home, name='home'),
 
@@ -10,11 +11,6 @@ urlpatterns = [
 
     # Dashboard
     path('dashboard/', views.dashboard, name='dashboard'),
-
-    # User Management
-#    path('users/', views.user_list, name='user_list'),
- #   path('users/add/', views.add_user, name='add_user'),
-  #  path('users/delete/<int:user_id>/', views.delete_user, name='delete_user'),
 
     # Program Management
     path('programs/', views.program_list, name='program_list'),
@@ -28,4 +24,16 @@ urlpatterns = [
 
     # Faculty Assignment
     path('faculty/assign/', views.assign_faculty, name='assign_faculty'),
+
+    # Teacher Assigned Subjects
+    path('assigned-subjects/', views.teacher_assigned_subjects, name='teacher_assigned_subjects'),
+    path('my-subjects/', views.my_subjects, name='my_subjects'),
+    path('mark-attendance/', views.mark_attendance, name='mark_attendance'),
+    path('view-attendance/', views.view_attendance, name='view_attendance'),
+    path("leave/approve/<int:leave_id>/", views.approve_leave, name="approve_leave"),
+    path("leave/reject/<int:leave_id>/", views.reject_leave, name="reject_leave"),
+    path('students/overview/', views.student_overview, name='student_overview'),
+
+    
+
 ]

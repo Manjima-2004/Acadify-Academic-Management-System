@@ -26,12 +26,17 @@ def redirect_to_login(request):
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', redirect_to_login),
-    path('accounts/', include('accounts.urls')),              
+    path('accounts/', include('accounts.urls')),
     path('core/', include('core.urls')),
     path('users/', include(('user_management.urls', 'user_management'), namespace='user_management')),     
     path('programs/', include('program_management.urls')),
     path('resources/', include('resource_management.urls')),
     path('marks/', include('marks_management.urls')),
+    path('attendance/', include('attendance_management.urls')),
+    path('leave/', include('leave_management.urls', namespace='leave_management')),
+    path('reports/', include('reports.urls', namespace='reports')),
+
+
 ] 
 
 if settings.DEBUG:

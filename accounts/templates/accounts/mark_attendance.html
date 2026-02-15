@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card p-4">
+  <h2 class="text-xl font-bold mb-3">Mark Attendance</h2>
+  <p>Select a subject to mark attendance.</p>
+  <ul>
+    {% for a in assigned_subjects %}
+      <li>
+        <a href="#" class="text-green-700">{{ a.subject.name }}</a>
+      </li>
+    {% empty %}
+      <li>No subjects assigned.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

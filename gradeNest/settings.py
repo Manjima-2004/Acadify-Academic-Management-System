@@ -43,6 +43,9 @@ INSTALLED_APPS = [
     'program_management',
     'marks_management',
     'resource_management',
+    'attendance_management',
+    'leave_management',
+    'reports',
 ]
 
 MIDDLEWARE = [
@@ -75,14 +78,21 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'gradeNest.wsgi.application'
 
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+
+EMAIL_HOST_USER = 'manjimamadhu008@gmail.com'
+EMAIL_HOST_PASSWORD = 'etlgchpuwijvwqjv'
+
+
 
 # Database
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
 
 import os
 from pathlib import Path
-
-BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Path on your machine where your Drive is mounted
 SHARED_DB_PATH = "/home/student/Drive/GradeNest_DB/db.sqlite3"
@@ -133,12 +143,14 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/4.2/howto/static-files/
 
-STATIC_URL = 'static/'
+# Static files (CSS, JavaScript, Images)
+import os
 
-# Default primary key field type
-# https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
+STATIC_URL = '/static/'
+STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
 
-DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+

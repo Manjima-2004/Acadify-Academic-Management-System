@@ -1,11 +1,20 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login, logout
-from user_management.models import Student
-from program_management.models import Program
-from .models import UserProfile, Subject, FacultyAssignment
+from django.contrib.auth.models import User
+
+# Models
+from user_management.models import Student, Staff
+from .models import UserProfile
+from program_management.models import Program, Department, Subject, FacultyAssignment
+from attendance_management.models import Attendance
+from leave_management.models import LeaveRequest
+
+# Forms
+from .forms import ProgramForm, SubjectForm
+
+
 
 # -------------------------------
 # LOGIN / LOGOUT / HOME
@@ -32,9 +41,6 @@ def logout_view(request):
     return redirect('login')
 
 
-# -------------------------------
-# DASHBOARD
-# -------------------------------
 @login_required
 def dashboard(request):
     user_profile = getattr(request.user, "userprofile", None)
@@ -45,11 +51,10 @@ def dashboard(request):
         "role": role,
     }
 
+    # ---------------------------------
     # OFFICE STAFF DASHBOARD
+    # ---------------------------------
     if role == "OfficeStaff":
-        from program_management.models import Program, Department
-        from user_management.models import Student
-
         departments = Department.objects.all()
         programs = Program.objects.all()
         selected_program_id = request.GET.get("program")
@@ -71,40 +76,78 @@ def dashboard(request):
         })
         return render(request, "accounts/office_dashboard.html", context)
 
-
-    # -------------------------------
+    # ---------------------------------
     # HOD DASHBOARD
-    # -------------------------------
+    # ---------------------------------
     elif user_profile and getattr(user_profile, "is_hod", False):
-        from program_management.models import Department
-        from user_management.models import Staff
-
         department = Department.objects.filter(hod=user_profile).first()
-        teachers = Staff.objects.filter(department=department)
+
+        if not department:
+            messages.error(request, "No department assigned to your HOD profile.")
+            return redirect('dashboard')
+
+        teachers = UserProfile.objects.filter(department=department, role='Teacher')
+
+        # Students in HOD's department (user ids)
+        students_in_dept_user_ids = Student.objects.filter(
+            program__department=department
+        ).values_list('user_id', flat=True)
+
+        # NOTE: If LeaveRequest.student -> User, keep this filter.
+        # If LeaveRequest.student -> Student, use: student__user_id__in=students_in_dept_user_ids
+        leave_requests = LeaveRequest.objects.filter(student_id__in=students_in_dept_user_ids)
 
         context.update({
-            "department": department.name if department else "Not Assigned",
+            "department": department.name,
             "teachers": teachers,
+            "leave_requests": leave_requests,
         })
         return render(request, "accounts/hod_dashboard.html", context)
 
-    # -------------------------------
+    # ---------------------------------
     # TEACHER DASHBOARD
-    # -------------------------------
+    # ---------------------------------
     elif role == "Teacher":
+        assigned_subjects = FacultyAssignment.objects.filter(teacher=user_profile)
+        context.update({"assigned_subjects": assigned_subjects})
         return render(request, "accounts/teacher_dashboard.html", context)
 
-    # -------------------------------
+    # ---------------------------------
     # ADMIN DASHBOARD
-    # -------------------------------
+    # ---------------------------------
     elif role == "Admin":
         return render(request, "accounts/admin_dashboard.html", context)
 
-    # -------------------------------
+    # ---------------------------------
     # STUDENT DASHBOARD
-    # -------------------------------
+    # ---------------------------------
     else:
         return render(request, "accounts/student_dashboard.html", context)
+
+# -------------------------------
+# TEACHER — VIEW ASSIGNED SUBJECTS PAGE
+# -------------------------------
+@login_required
+def teacher_assigned_subjects(request):
+    user = request.user
+    user_profile = getattr(user, "userprofile", None)
+
+    if not user_profile or user_profile.role != 'Teacher':
+        messages.error(request, "Only teachers can view assigned subjects.")
+        return redirect('home')
+
+    assigned_subjects = (
+        FacultyAssignment.objects
+        .filter(teacher=user_profile)   # ✅ works now
+        .select_related('subject__program')
+    )
+
+    context = {
+        'assigned_subjects': assigned_subjects,
+        'teacher': user_profile,
+    }
+    return render(request, 'accounts/teacher_assigned_subjects.html', context)
+
 
 
 # -------------------------------
@@ -137,12 +180,12 @@ def delete_program(request, program_id):
     return redirect('program_list')
 
 
-# -------------------------------
-# SUBJECT MANAGEMENT (Admin)
-# -------------------------------
+# ---------------------------------
+# SUBJECT MANAGEMENT (Admin / HOD)
+# ---------------------------------
 @login_required
 def subject_list(request):
-    subjects = Subject.objects.select_related('program')
+    subjects = Subject.objects.all()
     return render(request, 'accounts/subject_list.html', {'subjects': subjects})
 
 
@@ -167,31 +210,20 @@ def delete_subject(request, subject_id):
     return redirect('subject_list')
 
 
-# -------------------------------
-# FACULTY ASSIGNMENT (HOD only)
-# -------------------------------
+# ---------------------------------
+# ASSIGN FACULTY TO SUBJECT (HOD)
+# ---------------------------------
 @login_required
 def assign_faculty(request):
-    """Allow HODs to assign teachers to subjects"""
-    user_profile = request.user.userprofile
+    """Allows HOD to assign subjects to teachers."""
+    user_profile = getattr(request.user, "userprofile", None)
 
-    # Ensure only HODs can access this
-    if not getattr(user_profile, "is_hod", False):
-        messages.error(request, "Access denied. Only HODs can assign faculty.")
+    if not user_profile or not user_profile.is_hod:
+        messages.error(request, "Access denied. Only HODs can assign subjects.")
         return redirect('dashboard')
 
-    program = user_profile.program
-
-    # Ensure valid program reference
-    if not isinstance(program, Program):
-        try:
-            program = Program.objects.get(name=program)
-        except Program.DoesNotExist:
-            messages.error(request, "Invalid program linked to your HOD profile.")
-            return redirect('dashboard')
-
-    subjects = Subject.objects.filter(program=program).order_by('semester', 'code')
-    teachers = UserProfile.objects.filter(role='Teacher', program=program)
+    subjects = Subject.objects.all()
+    teachers = UserProfile.objects.filter(role='Teacher')
 
     if request.method == 'POST':
         subject_id = request.POST.get('subject_id')
@@ -199,19 +231,138 @@ def assign_faculty(request):
 
         if subject_id and teacher_id:
             subject = get_object_or_404(Subject, id=subject_id)
-            teacher = get_object_or_404(UserProfile, id=teacher_id)
+            teacher_profile = get_object_or_404(UserProfile, id=teacher_id)
 
             FacultyAssignment.objects.update_or_create(
                 subject=subject,
-                defaults={'teacher': teacher}
+                defaults={'teacher': teacher_profile, 'assigned_by': user_profile}
             )
 
-            messages.success(request, f"{teacher.user.first_name} assigned to {subject.name}.")
+            messages.success(
+                request,
+                f"{teacher_profile.user.username} assigned to {subject.name} successfully."
+            )
             return redirect('assign_faculty')
+        else:
+            messages.error(request, "Please select both a subject and a teacher.")
 
     return render(request, 'accounts/assign_faculty.html', {
-        'program': program,
         'subjects': subjects,
         'teachers': teachers,
     })
+
+
+@login_required
+def my_subjects(request):
+    # Get current teacher’s profile
+    teacher_profile = request.user.userprofile
+
+    # Filter subjects assigned to this teacher
+    assigned_subjects = FacultyAssignment.objects.filter(teacher=teacher_profile)
+
+    return render(request, 'accounts/my_subjects.html', {
+        'assigned_subjects': assigned_subjects
+    })
+
+
+@login_required
+def view_attendance(request):
+    user_profile = getattr(request.user, "userprofile", None)
+
+    if not user_profile or user_profile.role != "Teacher":
+        messages.error(request, "Access denied.")
+        return redirect('dashboard')
+
+    # Get subjects assigned to this teacher
+    assigned_subjects = FacultyAssignment.objects.filter(teacher=user_profile)
+
+    # Fetch attendance entries for subjects taught by this teacher
+    attendance_records = Attendance.objects.filter(
+        subject__in=[a.subject for a in assigned_subjects]
+    ).select_related('student__program', 'subject')
+
+    context = {
+        "attendance_records": attendance_records,
+    }
+    return render(request, "accounts/view_attendance.html", context)
+
+
+@login_required
+def mark_attendance(request):
+    """Page for teachers to mark attendance for their assigned subjects."""
+    user_profile = getattr(request.user, "userprofile", None)
+
+    if not user_profile or user_profile.role != "Teacher":
+        messages.error(request, "Access denied.")
+        return redirect('dashboard')
+
+    # Fetch assigned subjects for the teacher
+    assigned_subjects = FacultyAssignment.objects.filter(teacher=user_profile)
+
+    # Just show a page with those subjects (like before)
+    context = {
+        "assigned_subjects": assigned_subjects,
+    }
+
+    return render(request, "accounts/mark_attendance.html", context)
+
+
+@login_required
+def approve_leave(request, leave_id):
+    user_profile = request.user.userprofile
+    if not user_profile.is_hod:
+        messages.error(request, "Access denied.")
+        return redirect("dashboard")
+
+    leave = get_object_or_404(LeaveRequest, id=leave_id)
+    leave.status = "Approved"
+    leave.admin_comment = "Approved by HOD"
+    leave.save()
+
+    messages.success(request, "Leave approved successfully.")
+    return redirect("dashboard")
+
+
+@login_required
+def reject_leave(request, leave_id):
+    user_profile = request.user.userprofile
+    if not user_profile.is_hod:
+        messages.error(request, "Access denied.")
+        return redirect("dashboard")
+
+    leave = get_object_or_404(LeaveRequest, id=leave_id)
+    leave.status = "Rejected"
+    leave.admin_comment = "Rejected by HOD"
+    leave.save()
+
+    messages.warning(request, "Leave rejected.")
+    return redirect("dashboard")
+
+@login_required
+def student_overview(request):
+    user_profile = getattr(request.user, "userprofile", None)
+
+    if not user_profile or user_profile.role != "OfficeStaff":
+        messages.error(request, "Access denied.")
+        return redirect("dashboard")
+
+    programs = Program.objects.all()
+    selected_program_id = request.GET.get("program")
+    selected_semester = request.GET.get("semester")
+
+    students = Student.objects.select_related("program__department")
+
+    if selected_program_id:
+        students = students.filter(program_id=selected_program_id)
+    if selected_semester:
+        students = students.filter(semester=selected_semester)
+
+    return render(request, "accounts/student_overview.html", {
+        "programs": programs,
+        "students": students,
+        "selected_program_id": int(selected_program_id) if selected_program_id else None,
+        "selected_semester": selected_semester,
+    })
+
+
 

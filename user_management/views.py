@@ -16,6 +16,7 @@ from program_management.models import Department
 
 
 # ---------- STUDENT REGISTRATION ----------
+# ---------- STUDENT REGISTRATION ----------
 def student_register(request):
     if request.method == 'POST':
         user_form = UserRegistrationForm(request.POST)
@@ -32,6 +33,14 @@ def student_register(request):
             student.user = user
             student.save()
 
+            # ✅ Create or update linked UserProfile safely
+            profile, created = UserProfile.objects.get_or_create(user=user)
+            profile.role = "Student"
+            profile.program = student.program
+            profile.current_semester = student.semester  # ✅ correct field name
+            profile.roll_number = student.roll_number
+            profile.save()
+
             messages.success(request, "Student registered successfully!")
             return redirect('user_management:user_list')
     else:
@@ -42,6 +51,7 @@ def student_register(request):
         'user_form': user_form,
         'student_form': student_form,
     })
+
 
 
 # ---------- STAFF REGISTRATION ----------
@@ -61,16 +71,20 @@ def staff_register(request):
             staff.user = user
 
             # Explicitly clear program/department if Office Staff
-            if staff_form.cleaned_data.get('role') == 'OfficeStaff':
+            role = staff_form.cleaned_data.get('role')
+            if role == 'OfficeStaff':
                 staff.program = None
                 staff.department = None
 
             staff.save()
 
-            # Update linked UserProfile
-            profile = user.userprofile
-            profile.role = staff_form.cleaned_data.get('role')
-            profile.save()
+            # ✅ Update linked UserProfile
+            if hasattr(user, "userprofile"):
+                profile = user.userprofile
+                profile.role = role
+                profile.program = staff.program
+                profile.department = staff.department
+                profile.save()
 
             messages.success(request, "Staff registered successfully!")
             return redirect('user_management:user_list')
@@ -82,6 +96,7 @@ def staff_register(request):
         'user_form': user_form,
         'staff_form': staff_form,
     })
+
 
 
 # ---------- ADMIN USER MANAGEMENT ----------
@@ -189,17 +204,23 @@ def edit_user(request, user_id):
             user_form.save()
             updated_profile = profile_form.save(commit=False)
 
+            # Get the role safely
+            role = profile_form.cleaned_data.get("role") or user.userprofile.role or "Student"
+
             # Handle Office Staff edge case (no program/department)
-            role = profile_form.cleaned_data.get("role")
             if role == "OfficeStaff":
                 updated_profile.program = None
                 updated_profile.department = None
 
             updated_profile.save()
 
-            # Sync UserProfile role
-            user.userprofile.role = role
-            user.userprofile.save()
+            # ✅ Safely sync with UserProfile
+            profile_obj = getattr(user, "userprofile", None)
+            if profile_obj:
+                profile_obj.role = role
+                profile_obj.program = getattr(updated_profile, "program", profile_obj.program)
+                profile_obj.department = getattr(updated_profile, "department", profile_obj.department)
+                profile_obj.save()
 
             messages.success(request, "User updated successfully.")
             return redirect("user_management:user_list")
@@ -213,6 +234,7 @@ def edit_user(request, user_id):
         "profile_form": profile_form,
         "form_title": "Edit User",
     })
+
 
 
 # ---------- MAKE / REMOVE HOD ----------

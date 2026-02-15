@@ -1,124 +1,71 @@
-{% extends 'accounts/base.html' %}
+{% extends 'base.html' %}
 {% load static %}
 
 {% block title %}Office Staff Dashboard{% endblock %}
 
 {% block content %}
 <div class="container mt-4">
-    <h3 class="mb-4 text-center">Welcome, {{ user.first_name|title }}!</h3>
-    <p class="text-center text-muted mb-4">Role: <strong>{{ role }}</strong></p>
-
-    <div class="row">
-        <!-- Office Staff Controls -->
-        <div class="col-md-6 mb-4">
-            <div class="card shadow-sm border-0 h-100">
-                <div class="card-header bg-dark text-white text-center fw-bold">
-                    Office Staff Controls
-                </div>
-                <div class="card-body text-center">
-                    <p class="text-muted">
-                        You are responsible for maintaining student records and promoting them to the next semester when eligible.
-                    </p>
-                    <a href="{% url 'program_management:promote_students' %}" class="btn btn-primary">Promote Students</a>
-                </div>
-            </div>
+    <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h4 class="mb-0 text-white">
+                🏢 Office Staff Dashboard
+            </h4>
+            <span class="fw-bold">{{ user.first_name }} {{ user.last_name }}</span>
         </div>
 
-        <!-- Resource Management -->
-        <div class="col-md-6 mb-4">
-            <div class="card shadow-sm border-0 h-100">
-                <div class="card-header bg-dark text-white text-center fw-bold">
-                    Resource Management
-                </div>
-                <div class="card-body text-center">
-                    <p class="text-muted">
-                        Upload and manage official timetables and view notifications.
-                    </p>
-                    <div class="d-flex justify-content-center gap-2">
-                        <a href="{% url 'resource_management:upload_timetable' %}" class="btn btn-primary">Upload Timetable</a>
-                        <a href="{% url 'resource_management:view_notifications' %}" class="btn btn-info text-white">View Notifications</a>
+        <div class="card-body text-center">
+            <p class="mb-4">
+                Welcome, <strong>{{ user.first_name|default:user.username }}</strong>!  
+                You are logged in as <span class="text-primary fw-semibold">Office Staff</span>.
+            </p>
+
+            <div class="row text-center mt-3">
+
+                <!-- Promote Students -->
+                <div class="col-md-4 mb-3">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <h5>⬆️ Promote Students</h5>
+                            <p>Promote all students to the next semester.</p>
+                            <a href="{% url 'program_management:promote_students' %}" 
+                               class="btn text-white" style="background-color:#2f4730;">
+                                Promote Students
+                            </a>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </div>
-    </div>
 
-    <!-- University Marks Entry (Office Staff) -->
-<div class="card shadow-sm mb-3">
-  <div class="card-header bg-dark text-white">
-    <h5 class="mb-0">University Marks Entry</h5>
-  </div>
-  <div class="card-body">
-    <p class="mb-3">Enter and manage university (external) marks for students — select Program, Semester and enter subject-wise marks.</p>
-    <a href="{% url 'marks_management:select_program_semester' %}" class="btn btn-primary">University Marks Entry</a>
-  </div>
-</div>
-
-
-    <!-- Current Students Overview -->
-    <div class="card shadow-sm border-0 mt-5">
-        <div class="card-header bg-secondary text-white text-center fw-bold">
-            Current Students Overview (Grouped by Department)
-        </div>
-        <div class="card-body">
-            
-            <!-- Filter Form -->
-            <form method="get" class="mb-4">
-                <div class="row">
-                    <div class="col-md-4">
-                        <label for="program" class="form-label fw-bold">Select Program:</label>
-                        <select name="program" id="program" class="form-control">
-                            <option value="">-- All Programs --</option>
-                            {% for program in programs %}
-                                <option value="{{ program.id }}" {% if program.id == selected_program_id %}selected{% endif %}>
-                                    {{ program.name }}
-                                </option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div class="col-md-4">
-                        <label for="semester" class="form-label fw-bold">Select Semester:</label>
-                        <select name="semester" id="semester" class="form-control">
-                            <option value="">-- All Semesters --</option>
-                            {% for sem in "123456"|make_list %}
-                                <option value="{{ sem }}" {% if sem == selected_semester %}selected{% endif %}>Semester {{ sem }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div class="col-md-4 d-flex align-items-end">
-                        <button type="submit" class="btn btn-primary w-100">Filter</button>
+                <!-- Student Overview -->
+                <div class="col-md-4 mb-3">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <h5>👨‍🎓 Student Overview</h5>
+                            <p>View all students with program/semester filters.</p>
+                            <a href="{% url 'student_overview' %}"
+                               class="btn text-white" style="background-color:#2f4730;">
+                                View Students
+                            </a>
+                        </div>
                     </div>
                 </div>
-            </form>
 
-            <!-- Student Table -->
-            <div class="table-responsive">
-                <table class="table table-bordered align-middle text-center">
-                    <thead class="table-dark">
-                        <tr>
-                            <th>Program</th>
-                            <th>Name</th>
-                            <th>Semester</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for student in students %}
-                            <tr>
-                                <td>{{ student.program.name }}</td>
-                                <td>{{ student.user.first_name }} {{ student.user.last_name }}</td>
-                                <td>{{ student.semester }}</td>
-                            </tr>
-                        {% empty %}
-                            <tr>
-                                <td colspan="3" class="text-muted text-center">No students found for the selected criteria.</td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+                <!-- Program List -->
+                <div class="col-md-4 mb-3">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <h5>📘 Programs</h5>
+                            <p>View all available academic programs.</p>
+                            <a href="{% url 'program_management:program_list' %}" 
+                               class="btn text-white" style="background-color:#2f4730;">
+                                View Programs
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
             </div>
 
         </div>
     </div>
 </div>
 {% endblock %}
-

@@ -4,61 +4,71 @@
 
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #f8f9fa;
+    background-color: #AEC3B0 !important;
+    color: #0F2A1D;
     overflow-x: hidden;
 }
+
 
 /* Wrapper Layout */
 #wrapper {
     display: flex;
     width: 100%;
 }
-
 /* ==========================
-   SIDEBAR STYLING
+   SIDEBAR STYLING (Fixed)
    ========================== */
 
 #sidebar-wrapper {
     width: 250px;
     min-height: 100vh;
-    background-color: #212529; /* Bootstrap dark */
+    background-color: #375534; /* Unified deep green */
+    color: #fff;
     transition: all 0.3s ease;
     position: fixed;
     left: 0;
     top: 0;
     overflow-y: auto;
-    box-shadow: 2px 0 6px rgba(0, 0, 0, 0.3);
+    box-shadow: 2px 0 6px rgba(0, 0, 0, 0.15);
 }
 
-/* Sidebar heading (GradeNest title) */
 .sidebar-heading {
-    background-color: #343a40;
+    background-color: #375534; /* same as sidebar background */
+    padding: 1rem;
+    text-align: center;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .sidebar-heading h4 {
     margin: 0;
-    font-weight: 600;
+    font-weight: 700;
+    color: #AEC3B0; /* muted green accent for logo text */
 }
 
-/* Sidebar links */
+.list-group {
+    background-color: #375534 !important;
+}
+
 .list-group-item {
     border: none;
     padding: 12px 20px;
-    transition: background-color 0.2s ease, color 0.2s ease;
+    background-color: #375534 !important;
+    color: #fff;
+    transition: background-color 0.3s ease, color 0.3s ease, font-weight 0.3s ease;
 }
 
-.list-group-item.bg-dark {
-    background-color: transparent !important;
+.list-group-item:hover {
+    background-color: #6B9071 !important; /* Accent green */
+    color: #0F2A1D !important;
+    font-weight: 500;
 }
 
-.list-group-item.text-white:hover {
-    background-color: #495057 !important;
-    color: #fff !important;
+.list-group-item.text-danger {
+    color: #ff6b6b !important;
 }
 
 .list-group-item.text-danger:hover {
-    background-color: #dc3545 !important;
+    background-color: #ff6b6b !important;
     color: #fff !important;
 }
 
@@ -69,81 +79,106 @@ body {
 #page-content-wrapper {
     margin-left: 250px;
     width: calc(100% - 250px);
-    background-color: #f8f9fa;
+    background-color: #AEC3B0 !important;
     min-height: 100vh;
     transition: all 0.3s ease;
 }
 
+
 /* Navbar */
 .navbar {
     background-color: #ffffff !important;
-    border-bottom: 1px solid #dee2e6;
-    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.05);
+    border-bottom: 1px solid #AEC3B0;
+    box-shadow: 0 2px 4px rgba(55, 85, 52, 0.1);
 }
 
 .navbar .navbar-brand {
     font-weight: 600;
-    color: #333;
+    color: #0F2A1D;
 }
 
 /* ==========================
-   CONTENT CARDS
+   DASHBOARD CARDS
    ========================== */
 
 .card {
+    background-color: #F8FAF7; /* Soft off-white */
     border-radius: 12px;
-    border: 1px solid #e0e0e0;
-    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.05);
+    border: 1px solid #AEC3B0;
+    box-shadow: 0 2px 6px rgba(55, 85, 52, 0.1);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 4px 12px rgba(55, 85, 52, 0.2);
 }
 
 .card-header {
+    background-color: #6B9071;
+    color: #fff;
     font-weight: 600;
     font-size: 1.1rem;
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
 }
 
 /* ==========================
-   BUTTONS & LINKS
+   BUTTONS
    ========================== */
 
 .btn {
     border-radius: 6px;
+    font-weight: 500;
+    transition: all 0.2s ease;
 }
 
 .btn-primary {
-    background-color: #0d6efd;
-    border-color: #0d6efd;
+    background-color: #375534;
+    border-color: #375534;
+    color: #fff;
 }
 
 .btn-primary:hover {
-    background-color: #0b5ed7;
-    border-color: #0a58ca;
+    background-color: #6B9071;
+    border-color: #6B9071;
+    color: #fff;
+}
+
+.btn-primary:focus,
+.btn-primary:active {
+    outline: none !important;
+    box-shadow: none !important;
+    background-color: #6B9071 !important;
+    border-color: #6B9071 !important;
+    color: #fff !important;
+    transform: scale(0.97);
+}
+
+.btn-outline-primary {
+    color: #375534;
+    border-color: #375534;
+}
+
+.btn-outline-primary:hover {
+    background-color: #375534;
+    color: #fff;
 }
 
 /* ==========================
    TABLES
    ========================== */
 
-table {
-    width: 100%;
-}
-
 .table th {
-    background-color: #343a40;
+    background-color: #375534;
     color: #fff;
     font-weight: 500;
 }
 
 .table td, .table th {
     vertical-align: middle;
-    text-align: center;
-}
-
-/* ==========================
-   ALERTS
-   ========================== */
-
-.alert {
-    border-radius: 6px;
+    text-align: right;
+    border-color: #AEC3B0;
 }
 
 /* ==========================
@@ -155,12 +190,12 @@ table {
 }
 
 #sidebar-wrapper::-webkit-scrollbar-thumb {
-    background-color: #495057;
+    background-color: #6B9071;
     border-radius: 3px;
 }
 
 #sidebar-wrapper::-webkit-scrollbar-track {
-    background-color: #212529;
+    background-color: #0F2A1D;
 }
 
 /* ==========================
@@ -194,5 +229,23 @@ table {
         margin-left: 0;
         width: 100%;
     }
+}
+/* ==========================
+   CUSTOM TITLE COLOR FIX
+   ========================== */
+
+/* Override default Bootstrap blue for .text-primary */
+.text-primary {
+    color: #375534 !important; /* Deep forest green */
+}
+
+/* Hover effect for consistency */
+.text-primary:hover {
+    color: #6B9071 !important; /* Soft green accent */
+}
+
+/* Optional: make headings inside cards slightly bolder */
+.card h5.text-primary {
+    font-weight: 600;
 }
 

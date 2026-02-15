@@ -3,112 +3,261 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Login | GradeNest</title>
+    <title>Login | Acadify</title>
+
+    <!-- Bootstrap & Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <style>
-        body {
-            background-color: #f5f6f8;
-            font-family: 'Inter', sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-        }
+    :root{
+        --deep-green: #375534;
+        --soft-green: #6B9071;
+        --bg-green:   #AEC3B0;
+        --white:      #ffffff;
+        --muted:      #517561;
+    }
 
-        .login-card {
-            background-color: #ffffff;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-            padding: 2rem 2.5rem;
-            width: 600px;
-        }
+    /* PAGE */
+    *{box-sizing:border-box}
+    body{
+        margin:0;
+        min-height:100vh;
+        font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial;
+        background: linear-gradient(140deg, var(--deep-green) 0%, var(--soft-green) 60%, var(--bg-green) 100%);
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        padding:28px;
+    }
 
-        .login-card h3 {
-            text-align: center;
-            margin-bottom: 1.5rem;
-            color: #1f2937;
-            font-weight: 600;
-        }
+    /* LAYOUT */
+    .wrap{
+        width:100%;
+        max-width:1250px;
+        height:78vh;
+        display:flex;
+        gap:2.5rem;
+        align-items:center;
+    }
 
-        .form-label {
-            font-weight: 500;
-            color: #374151;
-        }
+    /* LEFT PANEL: sharp-curved card */
+    .left-panel{
+        flex:1;
+        height:100%;
+        position:relative;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+    }
 
-        .form-control {
-            border-radius: 8px;
-            border: 1px solid #d1d5db;
-            padding: 0.6rem;
-            font-size: 0.95rem;
-        }
+    /* Sharp curve implemented with polygon clip-path for a geometric edge */
+    .left-curve{
+        width:100%;
+        max-width:720px;
+        height:92%;
+        background: var(--white);
+        border-radius:18px;
+        padding:2.25rem;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.20);
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+        justify-content:center;
+        color:var(--deep-green);
+        /* sharp diagonal cut on the right */
+        clip-path: polygon(0 0, 78% 0, 100% 50%, 78% 100%, 0 100%);
+        overflow:hidden;
+    }
 
-        .form-control:focus {
-            border-color: #111827;
-            box-shadow: 0 0 0 2px rgba(17, 24, 39, 0.15);
-        }
+    .left-curve .illus{
+        width:320px;
+        max-width:75%;
+        filter: drop-shadow(0 10px 30px rgba(0,0,0,0.18));
+        margin-bottom:1.25rem;
+    }
 
-        .btn-login {
-            background-color: #111827;
-            color: #fff;
-            border: none;
-            width: 100%;
-            padding: 0.7rem;
-            border-radius: 8px;
-            font-weight: 600;
-            transition: all 0.3s;
-        }
+    .left-curve h1{
+        margin:0;
+        font-size:2.6rem;
+        line-height:1.02;
+        font-weight:700;
+        text-align:center;
+        color:var(--deep-green);
+    }
 
-        .btn-login:hover {
-            background-color: #1f2937;
-        }
+    .left-curve p{
+        margin-top:.5rem;
+        color:var(--muted);
+        text-align:center;
+        font-size:1.05rem;
+    }
 
-        .alert {
-            font-size: 0.9rem;
-            margin-bottom: 1rem;
-        }
+    /* RIGHT PANEL: login card */
+    .right-panel{
+        width:420px;
+        min-width:300px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+    }
 
-        footer {
-            text-align: center;
-            color: #6b7280;
-            font-size: 0.85rem;
-            margin-top: 1.5rem;
-        }
+    .login-card{
+        width:100%;
+        background: rgba(255,255,255,0.92);
+        border-radius:18px;
+        padding:2rem;
+        box-shadow: 0 18px 50px rgba(0,0,0,0.25);
+        border-top:6px solid var(--deep-green);
+    }
+
+    .login-title{
+        font-size:1.9rem;
+        font-weight:700;
+        color:var(--deep-green);
+        text-align:center;
+    }
+    .login-sub{
+        text-align:center;
+        color:#516851;
+        margin-bottom:1.35rem;
+    }
+
+    /* Inputs */
+    .form-control{
+        border-radius:10px;
+        padding:0.85rem;
+        border:1px solid #cfdacb;
+        font-size:1rem;
+        background: #ffffff;
+    }
+    .form-control:focus{
+        outline:none;
+        border-color:var(--deep-green);
+        box-shadow: 0 0 0 4px rgba(55,85,52,0.12);
+    }
+
+    .input-group-text{
+        background:#fff;
+        border-radius:10px;
+        border:1px solid #cfdacb;
+        cursor:pointer;
+    }
+
+    /* Button */
+    .btn-login{
+        width:100%;
+        padding:.95rem;
+        border-radius:10px;
+        border:none;
+        background: var(--deep-green);
+        color: #fff;
+        font-weight:700;
+        font-size:1.05rem;
+        margin-top:1rem;
+        transition: transform .18s ease, background .18s ease;
+    }
+    .btn-login:hover{
+        transform: translateY(-3px);
+        background: #4b6f52;
+    }
+
+    .footer-small{
+        text-align:center;
+        margin-top:1rem;
+        color:var(--deep-green);
+        font-size:0.85rem;
+    }
+
+    /* Alerts inside card should be visually consistent */
+    .login-card .alert{
+        margin-top:.6rem;
+        margin-bottom:.6rem;
+        border-radius:8px;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width:1000px){
+        .wrap{flex-direction:column; height:auto; gap:1.5rem}
+        .left-panel, .right-panel { width:100% }
+        .left-curve{max-width:100%; height:60vh; clip-path: polygon(0 0, 85% 0, 100% 50%, 85% 100%, 0 100%);}
+        .login-card{width:92%; max-width:720px}
+    }
+    @media (max-width:480px){
+        .left-curve h1{font-size:1.6rem}
+        .left-curve .illus{width:220px}
+        .left-curve p{font-size:.98rem}
+    }
     </style>
 </head>
-
 <body>
-    <div class="login-card">
-        <h3>Login to GradeNest</h3>
 
-        {% if messages %}
-            {% for message in messages %}
+<div class="wrap">
+
+    <!-- LEFT SHARP CURVE -->
+    <div class="left-panel">
+        <div class="left-curve">
+            <!-- illustration -->
+            <img src="{% static 'accounts/images/Acadify.png' %}" alt="Acadify" class="illus">
+            <!-- heading -->
+            <h1>Welcome to Acadify</h1>
+            <p>Your Digital Campus Companion</p>
+        </div>
+    </div>
+
+    <!-- RIGHT LOGIN CARD -->
+    <div class="right-panel">
+        <div class="login-card">
+            <h2 class="login-title">Login</h2>
+            <p class="login-sub">Access your Acadify dashboard</p>
+
+            {% if messages %}
+                {% for message in messages %}
                 <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
                     {{ message }}
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
-            {% endfor %}
-        {% endif %}
+                {% endfor %}
+            {% endif %}
 
-        <form method="post">
-            {% csrf_token %}
-            <div class="mb-3">
-                <label for="username" class="form-label">Username</label>
-                <input type="text" name="username" id="username" class="form-control" placeholder="Enter username" required>
-            </div>
+            <form method="post" novalidate>
+                {% csrf_token %}
 
-            <div class="mb-3">
-                <label for="password" class="form-label">Password</label>
-                <input type="password" name="password" id="password" class="form-control" placeholder="Enter password" required>
-            </div>
+                <label class="form-label">Username</label>
+                <input type="text" name="username" class="form-control mb-3" placeholder="Enter username" required>
 
-            <button type="submit" class="btn-login mt-3">Login</button>
-        </form>
+                <label class="form-label">Password</label>
+                <div class="input-group mb-3">
+                    <input type="password" id="passwordField" name="password" class="form-control" placeholder="Enter password" required>
+                    <span class="input-group-text" id="togglePassword"><i class="bi bi-eye"></i></span>
+                </div>
 
-      <!--<footer>© {{ now|date:"Y" }} GradeNest</footer>-->
+                <button type="submit" class="btn-login">Login</button>
+            </form>
+
+            <p class="footer-small">© Acadify</p>
+        </div>
     </div>
+</div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<!-- JS (Bootstrap requires Popper) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Toggle password -->
+<script>
+(function(){
+    const toggle = document.getElementById('togglePassword');
+    if(!toggle) return;
+    toggle.addEventListener('click', function(){
+        const f = document.getElementById('passwordField');
+        const i = this.querySelector('i');
+        if(f.type === 'password'){ f.type = 'text'; i.classList.replace('bi-eye','bi-eye-slash'); }
+        else { f.type = 'password'; i.classList.replace('bi-eye-slash','bi-eye'); }
+    });
+})();
+</script>
+
 </body>
 </html>

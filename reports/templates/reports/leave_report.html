@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Leave Report{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="card shadow-sm border-0 rounded-3">
+    <div class="card-header d-flex justify-content-between align-items-center" style="background-color:#2f4730;">
+      <h4 class="mb-0 text-white">📝 Leave Report</h4>
+      <div>
+        <a href="{% url 'reports:leave_export_pdf' %}?{{ request.GET.urlencode }}" class="btn btn-sm btn-light">Download PDF</a>
+        <a href="{% url 'reports:leave_export_excel' %}?{{ request.GET.urlencode }}" class="btn btn-sm btn-light">Download Excel</a>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <form method="get" class="row g-3 mb-3">
+        <div class="col-md-3">
+          <label class="form-label">Program</label>
+          {{ form.program }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Semester</label>
+          {{ form.semester }}
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Start Date</label>
+          {{ form.start_date }}
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">End Date</label>
+          {{ form.end_date }}
+        </div>
+        <div class="col-md-1 d-flex align-items-end">
+          <button class="btn text-white w-100" style="background-color:#2f4730;">Filter</button>
+        </div>
+      </form>
+
+      {% if rows %}
+      <div class="table-responsive">
+        <table class="table table-striped table-bordered align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Roll No</th><th>Student</th><th>Program</th><th>Sem</th>
+              <th>Start</th><th>End</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in rows %}
+              <tr>
+                {% for c in r %}<td>{{ c }}</td>{% endfor %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="row mt-4">
+        <div class="col-md-6">
+          <canvas id="barChart"></canvas>
+        </div>
+        <div class="col-md-6">
+          <canvas id="pieChart"></canvas>
+        </div>
+      </div>
+      {% else %}
+        <div class="text-muted">No data for selected filters.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  {% if rows %}
+    const leaveCounts = {{ leave_counts|default:"{}"|safe }};
+  const labels = Object.keys(leaveCounts);
+  const values = Object.values(leaveCounts);
+
+  new Chart(document.getElementById('barChart'), {
+    type: 'bar',
+    data: { labels: labels, datasets: [{ label: 'Count', data: values }] }
+  });
+
+  new Chart(document.getElementById('pieChart'), {
+    type: 'pie',
+    data: { labels: labels, datasets: [{ data: values }] }
+  });
+  {% endif %}
+</script>
+{% endblock %}

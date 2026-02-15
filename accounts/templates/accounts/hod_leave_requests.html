@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Student Leave Requests{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0" style="color:#2f4730;">📝 Student Leave Requests</h4>
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    {% if leave_requests %}
+    <div class="card shadow-sm p-3">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+                <thead class="table-secondary">
+                    <tr>
+                        <th>Student</th>
+                        <th>Program</th>
+                        <th>From</th>
+                        <th>To</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th style="width:180px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in leave_requests %}
+                    <tr>
+                        <td>{{ r.student.user.get_full_name|default:r.student.user.username }}</td>
+                        <td>{{ r.student.program.name|default:"—" }}</td>
+                        <td>{{ r.start_date }}</td>
+                        <td>{{ r.end_date }}</td>
+                        <td>{{ r.reason|truncatechars:80 }}</td>
+
+                        <td>
+                            {% if r.status == 'Approved' %}
+                                <span class="badge bg-success">Approved</span>
+                            {% elif r.status == 'Rejected' %}
+                                <span class="badge bg-danger">Rejected</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">Pending</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <form method="post" action="{% url 'leave_management:hod_leave_action' r.id %}" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="approve">
+                                <button class="btn btn-sm btn-success">Approve</button>
+                            </form>
+
+                            <form method="post" action="{% url 'leave_management:hod_leave_action' r.id %}" class="d-inline ms-1">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="reject">
+                                <button class="btn btn-sm btn-danger">Reject</button>
+                            </form>
+                        </td>
+
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% else %}
+        <div class="alert alert-info">No leave requests in your department.</div>
+    {% endif %}
+
+</div>
+{% endblock %}
